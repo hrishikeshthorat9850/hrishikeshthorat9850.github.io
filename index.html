@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>3AM Developers</title>
   <meta name="description" content="3AM Developers makes small, calm games for Android: Rangoli Escape, Arrow Well, SparkHome: Circuit Puzzle, Bloomlock: Block Puzzle Garden, Color Mix Jam: Mixing Puzzle, Last Drop and Logistics Jam.">
-  <link rel="icon" href="sparkhome/icon.png">
+  <link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="brand/icon-180.png">
   <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("still");</script>
   <style>
-    :root { --night:#0d1230; --cream:#fff4dc; --soft:#c3c4e6; --gold:#ffd36b; --ink:#1b1530;
-      --display: Rockwell, "Roboto Slab", ui-serif, Georgia, "Noto Serif", serif; }
+    @font-face { font-family:"3AM Display"; src:url("brand/display.ttf") format("truetype"); font-weight:100 900; font-display:swap; }
+    @font-face { font-family:"3AM Text"; src:url("brand/ui.ttf") format("truetype"); font-weight:100 900; font-display:swap; }
+    /* Brand colours, from the logo */
+    :root { --night:#15102f; --cream:#fff3d6; --soft:#cbc3ee; --gold:#ffb52e; --ink:#1d1640;
+      --display:"3AM Display", ui-rounded, system-ui, sans-serif; --label:"3AM Text", ui-rounded, system-ui, sans-serif; }
     * { box-sizing: border-box; }
     body { margin:0; background:var(--night); color:var(--cream); line-height:1.6; font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     [hidden] { display:none !important; }
@@ -19,53 +23,57 @@
 
     /* Night street */
     .hero { position:relative; isolation:isolate; overflow:hidden; overflow:clip; min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
-      background:linear-gradient(#0d1230, #1d2660 60%, #3a3a80); }
+      background:linear-gradient(#15102f, #2a2068 55%, #5b45c9); }
     .hero::before { content:""; position:absolute; inset:0; z-index:-2; opacity:calc(var(--lit, 0) * .05);
       background:linear-gradient(#38296e, #8a3f7c 40%, #f0835f 68%, #ffc865); transition:opacity 1.6s; }
     .hero.dawn::before { opacity:1; }
     .stars, .street::before { content:""; position:absolute; inset:70px 0 40% 68%; z-index:-1; transition:opacity 1.6s; background-repeat:repeat;
       background-image:radial-gradient(circle at 30px 40px, #fff 1.2px, transparent 1.8px), radial-gradient(circle at 150px 110px, #ffe9b0 1.6px, transparent 2.2px), radial-gradient(circle at 90px 190px, #cfd6ff 1px, transparent 1.6px), radial-gradient(circle at 210px 20px, #fff 1px, transparent 1.6px);
       background-size:230px 210px, 310px 270px, 190px 240px, 370px 330px; }
-    .moon, .sun { position:absolute; z-index:-1; border-radius:50%; transition:transform 1.8s cubic-bezier(.3,.7,.3,1), opacity 1.2s; }
-    .moon { right:9%; top:90px; width:clamp(76px, 12vw, 160px); aspect-ratio:1; background:radial-gradient(circle at 28% 36%, transparent 58%, var(--gold) 59%); transform:rotate(-14deg); }
+    .sun { border-radius:50%; }
+    .moon, .sun { position:absolute; z-index:-1; transition:transform 1.8s cubic-bezier(.3,.7,.3,1), opacity 1.2s; }
+    .moon { right:9%; top:84px; width:clamp(76px, 9vw, 122px); height:auto; }
+    .moon rect { animation:lamp 6s infinite; }
+    @keyframes lamp { 0%, 91%, 94%, 97%, 100% { opacity:1; } 92.5%, 95.5% { opacity:.35; } }
     .sun { right:9%; top:150px; width:clamp(180px, 23vw, 320px); aspect-ratio:1; background:#ffe08a; opacity:0; transform:translateY(70%); }
     .dawn .stars, .dawn .street::before, .dawn .moon { opacity:0; }
-    .dawn .moon { transform:translateY(120px) rotate(-14deg); }
+    .dawn .moon { transform:translateY(120px); }
     .dawn .sun { opacity:1; transform:none; }
 
     .bar { display:flex; justify-content:flex-end; gap:8px; padding:12px clamp(16px, 5vw, 64px); }
     .bar a { padding:10px 14px; font-weight:700; text-underline-offset:5px; }
     .intro { padding:0 clamp(16px, 5vw, 64px); max-width:1000px; }
-    h1 { font-size:clamp(2.9rem, 8.6vw, 6.4rem); letter-spacing:-.025em; }
-    h1 span { color:var(--gold); }
+    h1 { font-size:clamp(2.9rem, 8.6vw, 6.4rem); letter-spacing:-.01em; }
+    h1 span { font-family:var(--label); color:var(--gold); }
     .intro p { margin:14px 0 0; max-width:40em; font-size:clamp(1.02rem, 1.6vw, 1.25rem); }
 
     .street::before { inset:0; }
     .street { position:relative; margin-top:auto; padding:36px clamp(0px, 3vw, 48px) 0; display:flex; align-items:flex-end; }
     .row { display:contents; }
-    .house { --wall:#2a2f66; position:relative; flex:1; height:var(--h); min-width:0; padding:20px 10px 0; display:flex; flex-direction:column; align-items:center; gap:14px; transition:background-color 1.6s;
+    .house { --wall:#3c3096; position:relative; flex:1; height:var(--h); min-width:0; padding:20px 10px 0; display:flex; flex-direction:column; align-items:center; gap:14px; transition:background-color 1.6s;
       background-color:var(--wall); }
     .house::before { content:""; position:absolute; left:0; right:0; bottom:calc(100% - 1px); height:34px; background:inherit; clip-path:var(--roof, polygon(0 100%, 50% 0, 100% 100%)); }
     .house::after { content:""; position:absolute; bottom:0; left:50%; width:30px; height:50px; margin-left:-15px; border-radius:15px 15px 0 0; background:rgba(8,10,34,.55); }
-    .h1 { --h:300px; } .h2 { --h:250px; --wall:#343a78; --roof:polygon(0 100%, 0 60%, 100% 60%, 100% 100%); }
-    .h3 { --h:320px; --wall:#25295c; --roof:polygon(0 100%, 0 50%, 14% 50%, 14% 0, 28% 0, 28% 50%, 100% 50%, 100% 100%); }
-    .h4 { --h:380px; --wall:#30356f; } .h5 { --h:270px; --wall:#272c62; --roof:polygon(0 100%, 0 55%, 100% 0, 100% 100%); }
-    .h6 { --h:330px; --wall:#363c7c; --roof:polygon(0 100%, 0 60%, 66% 60%, 66% 10%, 80% 10%, 80% 60%, 100% 60%, 100% 100%); } .h7 { --h:285px; --wall:#2a2f68; }
+    .h1 { --h:300px; } .h2 { --h:250px; --wall:#4a3aa8; --roof:polygon(0 100%, 0 60%, 100% 60%, 100% 100%); }
+    .h3 { --h:320px; --wall:#352a80; --roof:polygon(0 100%, 0 50%, 14% 50%, 14% 0, 28% 0, 28% 50%, 100% 50%, 100% 100%); }
+    .h4 { --h:380px; --wall:#5b43b8; } .h5 { --h:270px; --wall:#3a2e92; --roof:polygon(0 100%, 0 55%, 100% 0, 100% 100%); }
+    .h6 { --h:330px; --wall:#4f3dae; --roof:polygon(0 100%, 0 60%, 66% 60%, 66% 10%, 80% 10%, 80% 60%, 100% 60%, 100% 100%); } .h7 { --h:285px; --wall:#3c3096; }
     .dawn .house { background-color:color-mix(in srgb, var(--wall) 62%, #c2557a); }
     .window { appearance:none; border:0; padding:0; background:none; color:var(--cream); font:inherit; cursor:pointer; width:min(100%, 124px); touch-action:manipulation; }
     .window:focus-visible { outline-color:var(--gold); border-radius:8px; }
-    .glass { position:relative; display:block; aspect-ratio:100/110; overflow:hidden; background:#10143a; border:5px solid #11153c; border-radius:50% 50% 6px 6px / 22% 22% 6px 6px; transition:box-shadow .5s, border-color .3s; }
-    .glass::after { content:""; position:absolute; inset:0; background:linear-gradient(#11153c, #11153c) 50% 0/4px 100% no-repeat, linear-gradient(#11153c, #11153c) 0 48%/100% 4px no-repeat, linear-gradient(120deg, transparent 30%, rgba(160,175,255,.2) 31% 44%, transparent 45%); transition:opacity .3s; }
+    .glass { position:relative; display:block; aspect-ratio:100/110; overflow:hidden; background:#1a1242; border:5px solid #1a1242; border-radius:50% 50% 6px 6px / 22% 22% 6px 6px; transition:box-shadow .5s, border-color .3s; }
+    .glass::after { content:""; position:absolute; inset:0; background:linear-gradient(#1a1242, #1a1242) 50% 0/4px 100% no-repeat, linear-gradient(#1a1242, #1a1242) 0 48%/100% 4px no-repeat, linear-gradient(120deg, transparent 30%, rgba(160,175,255,.2) 31% 44%, transparent 45%); transition:opacity .3s; }
     .window:hover .glass { border-color:var(--gold); }
     .glass svg { display:block; width:100%; height:100%; opacity:0; transition:opacity .25s; }
-    .lit .glass { border-color:var(--cream); box-shadow:0 0 44px 6px rgba(255,211,107,.5); }
+    .lit .glass { border-color:var(--cream); box-shadow:0 0 44px 6px rgba(255,181,46,.5); }
     .lit .glass svg { opacity:1; }
     .lit .glass::after { opacity:0; }
+    .sign, .btn, .bar, .soon, .game .tag { font-family:var(--label); }
     .sign { display:block; min-height:2.5em; margin-top:8px; font-weight:700; font-size:.88rem; line-height:1.2; opacity:0; transition:opacity .3s; }
     .lit .sign { opacity:1; }
-    .studio { width:60px; border:4px solid #11153c; border-radius:3px; box-shadow:0 0 30px 4px rgba(255,211,107,.45); }
+    .studio { width:60px; border:4px solid #1a1242; border-radius:3px; box-shadow:0 0 30px 4px rgba(255,211,107,.45); }
 
-    .pavement { position:sticky; bottom:0; z-index:3; background:#090c26; padding:16px clamp(16px, 5vw, 64px); min-height:104px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; }
+    .pavement { position:sticky; bottom:0; z-index:3; background:#0e0a24; padding:16px clamp(16px, 5vw, 64px); min-height:104px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; }
     .clock { font:700 2rem/1 var(--display); color:var(--gold); font-variant-numeric:tabular-nums; min-width:4.9em; }
     .status { flex:1 1 260px; }
     .status p { margin:0; }
@@ -129,7 +137,7 @@
     .game p { margin:14px 0 0; max-width:34em; font-size:1.06rem; }
     .game .tag { font-weight:700; font-size:1.22rem; }
     .actions { margin-top:26px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
-    .btn { display:inline-block; border:0; padding:14px 24px; border-radius:12px; font:inherit; font-weight:800; text-decoration:none; cursor:pointer; background:var(--btn); color:var(--btn-ink); }
+    .btn { display:inline-block; border:0; padding:14px 24px; border-radius:12px; font:inherit; font-family:var(--label); font-size:1.05rem; text-decoration:none; cursor:pointer; background:var(--btn); color:var(--btn-ink); }
     .btn:hover { text-decoration:underline; text-underline-offset:4px; }
     .soon { font-weight:700; }
     .game .links { margin-top:12px; font-size:.95rem; }
@@ -148,6 +156,7 @@
     footer h2 { font-size:clamp(1.8rem, 3.6vw, 2.8rem); }
     footer p { margin-block:14px 0; overflow-wrap:anywhere; }
     footer a { color:var(--gold); }
+    footer .logo { display:block; margin-top:40px; }
     footer .copy { color:var(--soft); font-size:.9rem; margin-top:40px; }
 
     @media (min-width: 761px) and (max-height: 820px) {
@@ -159,7 +168,7 @@
     @media (max-width: 760px) {
       .bar { padding-block:4px; }
       .stars { content:none; display:none; }
-      .moon { top:212px; left:31%; width:46px; }
+      .moon { top:214px; left:32%; width:40px; right:auto; }
       .bar { justify-content:space-between; padding-inline:6px; }
       .sun { top:205px; right:28%; width:140px; }
       h1 { font-size:min(10.3vw, 4rem); }
@@ -174,7 +183,7 @@
       .sign { font-size:.78rem; margin-top:5px; }
       .studio { width:42px; border-width:3px; }
       .h1 { --h:158px; } .h2 { --h:146px; } .h3 { --h:162px; } .h4 { --h:186px; }
-      .h5 { --h:140px; --wall:#1b2050; } .h6 { --h:154px; --wall:#20265a; } .h7 { --h:146px; --wall:#1b2050; }
+      .h5 { --h:140px; --wall:#2a2168; } .h6 { --h:154px; --wall:#30277a; } .h7 { --h:146px; --wall:#2a2168; }
       .pavement { min-height:140px; align-content:center; padding-block:10px; gap:8px 16px; } /* room for the buttons, so a tap never moves the street */
       .clock { font-size:1.35rem; min-width:4.7em; }
       .status { flex-basis:150px; font-size:.95rem; line-height:1.35; }
@@ -191,7 +200,7 @@
 <main>
   <div class="hero" id="street">
     <div class="stars" aria-hidden="true"></div>
-    <div class="moon" aria-hidden="true"></div>
+    <svg class="moon" viewBox="155 50 232 412" aria-hidden="true"><g transform="translate(256 256) scale(.88) translate(-268 -247)"><path d="M183.30 67.84A118 118 0 1 1 183.30 232.16A95 95 0 1 0 183.30 67.84ZM169.35 237.31A134 134 0 1 1 169.35 418.69A108 108 0 1 0 169.35 237.31Z" fill="#FFF3D6" stroke="#FFF3D6" stroke-width="10" stroke-linejoin="round"/><ellipse cx="232" cy="236" rx="46" ry="13" fill="#FFF3D6"/><rect x="208" y="290" width="76" height="76" rx="19" fill="#FFB52E"/></g></svg>
     <div class="sun" aria-hidden="true"></div>
     <nav class="bar" aria-label="Page">
       <a href="#games">All games</a>
@@ -199,7 +208,7 @@
       <button type="button" id="motion" hidden>Pause motion</button>
     </nav>
     <div class="intro">
-      <h1><span>3AM</span> Developers</h1>
+      <h1>3AM <span>Developers</span></h1>
       <p>Small, calm games for Android. No accounts, and they play offline.</p>
       <p>It’s late, and one window is still lit. Tap the other seven and let their games out.</p>
     </div>
@@ -228,7 +237,7 @@
             <span class="glass"><svg viewBox="0 0 100 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="110" fill="#58bdf0"/><rect y="88" width="100" height="22" fill="#4a9a35"/><g class="a-drop"><rect x="14" y="70" width="19" height="19" rx="4" fill="#f4c21c"/><rect x="34" y="70" width="19" height="19" rx="4" fill="#f4c21c"/><rect x="14" y="50" width="19" height="19" rx="4" fill="#9a4fe0"/></g><g class="a-grow"><path d="M70 90V48" stroke="#2f7a25" stroke-width="4"/><path d="M70 74c10-1 14-7 15-13-9 0-14 5-15 13z" fill="#3d9430"/><ellipse cx="70" cy="30" rx="8" ry="11" fill="#f053a4" transform="rotate(0 70 42)"/><ellipse cx="70" cy="30" rx="8" ry="11" fill="#f053a4" transform="rotate(72 70 42)"/><ellipse cx="70" cy="30" rx="8" ry="11" fill="#f053a4" transform="rotate(144 70 42)"/><ellipse cx="70" cy="30" rx="8" ry="11" fill="#f053a4" transform="rotate(216 70 42)"/><ellipse cx="70" cy="30" rx="8" ry="11" fill="#f053a4" transform="rotate(288 70 42)"/><circle cx="70" cy="42" r="7" fill="#ffd21f"/></g></svg><span class="eyes"><i></i><i></i></span></span>
             <span class="sign">Bloomlock</span>
           </button>
-          <svg class="studio" viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#ffd36b"/><circle cx="24" cy="17" r="7" fill="#2a1d3d"/><path d="M11 44c0-13 5-19 13-19s13 6 13 19z" fill="#2a1d3d"/><path d="M34 40l4-13h15l-4 13z" fill="#5a4668"/><path d="M30 40h24v4H30z" fill="#2a1d3d"/></svg>
+          <svg class="studio" viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#ffb52e"/><circle cx="24" cy="17" r="7" fill="#2a1d3d"/><path d="M11 44c0-13 5-19 13-19s13 6 13 19z" fill="#2a1d3d"/><path d="M34 40l4-13h15l-4 13z" fill="#5a4668"/><path d="M30 40h24v4H30z" fill="#2a1d3d"/></svg>
         </div>
       </div>
       <div class="row front">
@@ -383,6 +392,7 @@
 <footer id="contact">
   <h2>Contact</h2>
   <p>Questions, feedback or privacy requests: <a href="mailto:codefluee@gmail.com">codefluee@gmail.com</a></p>
+  <img src="brand/icon.svg" width="72" height="72" alt="" loading="lazy" class="logo">
   <p class="copy">© 2026 3AM Developers</p>
 </footer>
 <script src="street.js"></script>
