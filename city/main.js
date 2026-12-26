@@ -25,7 +25,14 @@ function start() {
   let paused = calm.matches, view = "", movie = null, rest = 0, nextPiece = 1.2, beat = 0;
   const toss = (kind, p, power = 1) => { const [shape, colors] = loose[kind]; fx.body(shape, p.x, p.y, rand(-280, 280) * power, rand(-600, -340) * power, pick(colors)); };
   const pixel = (v) => ({ x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H }), small = () => W / H <= 1.05;
-  const board = () => (small() ? { x: W / 2, y: H * 0.335 } : { x: W * 0.71, y: H / 2 });
+  // On a phone the board lives between the buttons and the title. Notes change length, so remember the highest title.
+  const HEAD = 66, tops = {}, room = (id) => { const at = $(id).querySelector("h2").offsetTop; tops[id] = Math.min(tops[id] ?? at, at); return { top: HEAD, bottom: Math.max(HEAD + 90, tops[id] - 14) }; };
+  const board = () => { if (!small()) return { x: W * 0.71, y: H / 2 }; const r = worlds[view] ? room(view) : { top: 0, bottom: H * 0.67 }; return { x: W / 2, y: (r.top + r.bottom) / 2 }; };
+  const floor = () => { // where loose pieces land: on top of the words
+    if (!small()) return H;
+    const words = [...document.querySelectorAll(worlds[view] ? "#" + view + " h2" : ".stick > :first-child")].map((e) => e.getBoundingClientRect().top - 8);
+    return Math.min(H, ...words.filter((y) => y > H * 0.3));
+  };
   function act(id, corner) { // a game's full number; in the corner it stays clear of the puzzle
     const p = board(), at = corner ? { x: W * 0.17, y: H * 0.99, R: H * 0.24 } : { ...p, R: Math.min(W, H) * 0.26 }; fx.play(id, { ...p, at });
   }
@@ -33,12 +40,12 @@ function start() {
   function arrive(id) { // called when a new scene is on screen
     fx.clear(); later.length = 0; nextPiece = 0.8; if (paused) return;
     if (id === "end") [...solved].forEach((name, i) => later.push([0.4 + i * 0.7, () => { const p = pixel(city.exit()); fx.play(name, { ...p, at: { x: W * (0.15 + 0.7 * Math.random()), y: H * 0.25, R: Math.min(W, H) * 0.15 } }); }]));
-    else if (id !== "city" && !small()) later.push([0.5, () => act(id, true)]);
+    else if (id !== "city" && !small() && H > 500) later.push([0.5, () => act(id, true)]);
   }
   function play(dt) { // one frame of the loose pieces
     if (paused) return;
     later.forEach((l) => { l[0] -= dt; }); later.filter((l) => l[0] <= 0).forEach((l) => { later.splice(later.indexOf(l), 1); l[1](); });
-    const title = small() && $(view)?.querySelector("h2"); fx.ground = title ? clamp(title.getBoundingClientRect().top - 8, H * 0.5, H) : H;
+    fx.ground = floor();
     nextPiece -= dt;
     if (nextPiece < 0 && !movie) {
       if (view === "city" || view === "end") { nextPiece = rand(0.5, 1.1); if (smooth < 10 || view === "end") toss(pick(names), pixel(city.exit())); }
@@ -72,22 +79,22 @@ function start() {
   function empty() { for (const w of trash.splice(0)) { w.scene.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } }); w.sun.dispose(); w.scene.background?.dispose?.(); } }
 
   function resize() {
-    W = innerWidth; H = canvas.clientHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); fx.resize(W, H); fx.shadows(quality > 0.9);
+    W = innerWidth; H = canvas.clientHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); fx.resize(W, H); fx.shadows(quality > 0.9); for (const id in tops) delete tops[id];
   }
-  new ResizeObserver(resize).observe(canvas); resize();
+  new ResizeObserver(resize).observe(canvas); resize(); document.fonts.ready.then(resize);
 
-  function frame3D(world, cam, aspect, shift) { // fit the board into the free part of the page; shift 0 = dead centre, as on the monitor
-    const wide = aspect > 1.05, roomW = wide ? lerp(0.9, 0.54, shift) : 0.94, roomH = wide ? 0.82 : lerp(0.86, 0.45, shift), half = Math.tan((FOV * Math.PI) / 360);
-    const far = Math.max(world.height / 2 / half / roomH, world.width / 2 / half / aspect / roomW) + 1; cam.position.set(sway.x * 0.7 * shift, -sway.y * 0.4 * shift, far); cam.lookAt(0, 0, 0);
-    return wide ? { x: -0.21 * shift, y: 0 } : { x: 0, y: 0.165 * shift };
+  function frame3D(world, cam, aspect, shift, free) { // fit the board into the free part of the page; shift 0 = dead centre, as on the monitor
+    const wide = aspect > 1.05, roomW = wide ? lerp(0.9, 0.54, shift) : 0.94, lying = wide && H < 500, roomH = wide ? lerp(0.82, lying ? 0.74 : 0.82, shift) : lerp(0.86, free ? (free.bottom - free.top) / H : 0.45, shift), half = Math.tan((FOV * Math.PI) / 360), low = free ? world.below * shift : 0; // ground under the board that must stay off the title
+    const far = Math.max((world.height + low) / 2 / half / roomH, world.width / 2 / half / aspect / roomW) + 1; cam.position.set(sway.x * 0.7 * shift, -sway.y * 0.4 * shift, far); cam.lookAt(0, 0, 0);
+    return wide ? { x: -0.21 * shift, y: lying ? -0.08 * shift : 0 } : { x: 0, y: free ? (0.5 - (free.top + free.bottom) / 2 / H) * shift + low / 4 / half / far : 0 };
   }
   function drawWorld(id, shift) {
-    const world = get(id), aspect = W / H, offset = frame3D(world, camera, aspect, shift); camera.aspect = aspect; camera.fov = FOV; camera.setViewOffset(W, H, offset.x * W, offset.y * H, W, H); renderer.render(world.scene, camera);
+    const world = get(id), aspect = W / H, offset = frame3D(world, camera, aspect, shift, small() && room(id)); camera.aspect = aspect; camera.fov = FOV; camera.setViewOffset(W, H, offset.x * W, offset.y * H, W, H); renderer.render(world.scene, camera);
   }
 
   // Where are we? Everything follows from the scroll position.
   function where() {
-    const y = scrollY, top = (el) => el.getBoundingClientRect().top + y, first = top(sections[0]);
+    const y = scrollY, top = (el) => el.getBoundingClientRect().top + y, games = top(sections[0]), first = games - (small() ? H * 0.3 : 0); // on a phone the board has made room before the words arrive
     const stops = [[0, 0.4], [top($("asleep")), 6.4], [top($("almost")), 9.1], [first, 12]];
     if (y < first) { let i = 0; while (i < 2 && y > stops[i + 1][0]) i++; const [a, b] = [stops[i], stops[i + 1]]; return { city: lerp(a[1], b[1], prog(y, a[0], b[0])) }; }
     const edges = [...sections.slice(1), morning].map(top); let i = 0; while (i < edges.length && y + H / 2 > edges[i]) i++;
@@ -118,14 +125,14 @@ function start() {
   function paint(at, dt) {
     if (view === "city") {
       const spot = at.city ?? 12;
-      $("almost").firstElementChild.style.opacity = 1 - prog(spot, 9.5, 10.2); sections[0].firstElementChild.style.opacity = prog(spot, 11.1, 11.9);
+      $("almost").firstElementChild.style.opacity = 1 - prog(spot, 9.5, 10.2); sections[0].firstElementChild.style.opacity = small() ? 0 : prog(spot, 11.1, 11.9);
       smooth = calm.matches ? (spot < 4 ? 0.4 : spot < 8 ? 6.4 : 9) : lerp(smooth, spot, 1 - Math.exp(-dt * 7));
       if (smooth > 2.4 && !city.turned) turn();
       if (smooth > 11.93) { advance("arrow", dt); drawWorld("arrow", 0); return; }
       held += dt; if (smooth > 7.5 && (smooth > 11 || odd)) { const w = advance("arrow", held), k = Math.max(1, W / H / (16 / 9)); held = 0; frame3D(w, monitor, W / H, 0); monitor.fov = (2 * Math.atan(Math.tan((FOV * Math.PI) / 360) * k) * 180) / Math.PI; monitor.updateProjectionMatrix(); renderer.setRenderTarget(screen); renderer.render(w.scene, monitor); renderer.setRenderTarget(null); }
       city.setMorning(null); city.update(dt, clock, smooth, W / H, sway); renderer.render(city.scene, city.camera);
     } else if (view === "end") { city.setMorning(solved.size / names.length); city.update(dt, clock, 6.6, W / H, sway); renderer.render(city.scene, city.camera); }
-    else { smooth = 12; sections[0].firstElementChild.style.opacity = 1; advance(view, dt).sync(); drawWorld(view, view === at.id ? at.shift : 1); }
+    else { smooth = 12; sections[0].firstElementChild.style.opacity = small() && view === at.id ? clamp(at.shift * 2 - 1) : 1; advance(view, dt).sync(); drawWorld(view, view === at.id ? at.shift : 1); }
   }
 
   function turn() { if (!city.turned) sounds.cue("three"); if (!paused && !city.turned) for (let i = 0; i < 16; i++) later.push([i * 0.09, () => toss(pick(names), pixel(city.exit()), 1.25)]);
