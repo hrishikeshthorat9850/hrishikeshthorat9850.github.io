@@ -74,7 +74,7 @@ function rangoli(hooks) {
 
 /* SparkHome: join each plug to the room with the same colour */
 function sparkHome(hooks) {
-  const w = new World({ sky: gradient("#8fd0f7", "#d8f1ff"), width: 7.2, height: 5.6, tilt: -0.12, ...hooks });
+  const w = new World({ sky: gradient("#8fd0f7", "#d8f1ff"), width: 7.2, height: 5.6, below: 0.4, tilt: -0.12, ...hooks });
   add(w.root, box(9, 0.6, 3, 0.2), "#7cc653", 0, -2.75, -0.3);
   add(w.root, box(3.5, 4, 1.4, 0.12), "#f6d9ab", 1.6, -0.5, -0.5);
   const roof = new T.Shape(); roof.moveTo(-2.1, 0); roof.lineTo(2.1, 0); roof.lineTo(0, 1.4); roof.closePath(); add(w.root, new T.ExtrudeGeometry(roof, { depth: 1.7, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }), "#d9574a", 1.6, 1.5, -1.35);
@@ -106,7 +106,7 @@ function sparkHome(hooks) {
 
 /* Bloomlock: drop each block where it completes the rows, and flowers grow */
 function bloomlock(hooks) {
-  const w = new World({ sky: gradient("#57bdf2", "#d6f3c0"), width: 6.4, height: 6.4, tilt: -0.2, ...hooks }), S = 0.92, X = (c) => (c - 2.5) * S, Y = (r) => -1.75 + r * S;
+  const w = new World({ sky: gradient("#57bdf2", "#d6f3c0"), width: 6.4, height: 6.4, below: 1.5, tilt: -0.2, ...hooks }), S = 0.92, X = (c) => (c - 2.5) * S, Y = (r) => -1.75 + r * S;
   const COLORS = ["#f4c21c", "#9a4fe0", "#4fc03a", "#38a7f0", "#f053a4"];
   add(w.root, box(8.6, 1.3, 2.6, 0.25), "#6fbf45", 0, -3.05, -0.5); add(w.root, box(6.1, 5.3, 0.4, 0.25), "#a8683a", 0, 0.35, -0.55); add(w.root, box(5.7, 4.9, 0.2, 0.2), "#5f3a22", 0, 0.35, -0.38);
   const LEVELS = [

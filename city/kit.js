@@ -47,8 +47,8 @@ export function arrow(color, size = 1) { // points along +x, faces +z
 
 // A game world: its own scene, things you can tap, tweens, and sparks. "Again" simply builds a new one.
 export class World {
-  constructor({ sky, width, height, tilt = -0.32, say, win, cue = () => {} }) {
-    this.scene = new T.Scene(); this.scene.background = sky; this.width = width; this.height = height; this.say = say; this.finish = win; this.cue = cue;
+  constructor({ sky, width, height, below = 0, tilt = -0.32, say, win, cue = () => {} }) {
+    this.scene = new T.Scene(); this.scene.background = sky; this.width = width; this.height = height; this.below = below; this.say = say; this.finish = win; this.cue = cue;
     this.root = new T.Group(); this.tilt = tilt; this.root.rotation.x = tilt; this.scene.add(this.root);
     this.targets = []; this.tweens = []; this.solved = false; this.time = 0;
     this.scene.add(new T.HemisphereLight("#ffffff", "#8b7cc0", 1.35));
