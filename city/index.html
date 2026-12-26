@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3AM Developers: the city that never quite sleeps</title>
+  <meta name="description" content="Fly through a sleeping 3D city and play one move from every 3AM Developers game.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../brand/icon.svg" type="image/svg+xml">
+  <style>
+    @font-face { font-family:"3AM Display"; src:url("../brand/display.ttf") format("truetype"); font-weight:100 900; font-display:swap; }
+    @font-face { font-family:"3AM Text"; src:url("../brand/ui.ttf") format("truetype"); font-weight:100 900; font-display:swap; }
+    :root { --night:#15102f; --cream:#fff3d6; --amber:#ffb52e; --ink:#1d1640; --display:"3AM Display", ui-rounded, system-ui, sans-serif; --label:"3AM Text", ui-rounded, system-ui, sans-serif; }
+    * { box-sizing:border-box; }
+    html { background:var(--night); }
+    body { margin:0; color:var(--cream); font:1.1rem/1.5 var(--label); }
+    [hidden] { display:none !important; }
+    a { color:inherit; text-underline-offset:4px; }
+    h1, h2, p { margin:0; }
+    h1, h2 { font-family:var(--display); font-weight:700; line-height:1; text-wrap:balance; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    :focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+    #view { position:fixed; inset:0; width:100%; height:100vh; height:100lvh; display:block; touch-action:pan-y; }
+    .panel > * { transition:opacity .25s; } .cut .panel > * { opacity:0; } #morning .stick { transition:opacity .25s; } .cut #morning .stick { opacity:0; }
+    .demo .note::after { content:" Tap any piece to take over."; }
+    header { position:fixed; z-index:4; inset:0 0 auto; display:flex; align-items:center; gap:12px; padding:14px clamp(16px, 4vw, 48px); pointer-events:none; }
+    header > * { pointer-events:auto; }
+    header img { display:block; border-radius:11px; }
+    header button { flex:none; width:44px; height:44px; padding:0; border:0; border-radius:12px; background:var(--night); color:var(--cream); }
+    header button svg { display:block; margin:auto; } header .play, header .off .stop { display:none; } header .off .play { display:block; }
+    header img { margin-right:auto; } header > :first-child { margin-right:auto; }
+    .skip { padding:9px 16px; border-radius:12px; background:var(--night); color:var(--cream); text-decoration:none; }
+    .skip:hover { text-decoration:underline; }
+    main { position:relative; z-index:2; pointer-events:none; }
+    main a, main button { pointer-events:auto; }
+    .beat { min-height:130vh; min-height:130svh; padding:0 clamp(16px, 4vw, 48px); }
+    .stick { position:sticky; top:0; height:100vh; height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:14px; padding-bottom:7vh; text-align:center; text-shadow:0 3px 22px rgba(12,8,38,.8); }
+    .beat h1 { font-size:clamp(2.6rem, 8vw, 5.4rem); } .beat h1 span { font-family:var(--label); font-weight:400; color:var(--amber); }
+    .line { font:700 clamp(1.9rem, 5vw, 3.6rem)/1.1 var(--display); } .line em { font-style:normal; color:var(--amber); }
+    .btn { display:inline-block; border:0; border-radius:14px; padding:14px 24px; background:var(--btn, var(--amber)); color:var(--btn-ink, var(--ink)); text-decoration:none; text-shadow:none; }
+    .btn:hover { text-decoration:underline; }
+    .world { min-height:130vh; min-height:130svh; color:var(--on, #fff); }
+    .panel { position:sticky; top:0; height:100vh; height:100svh; width:min(40%, 460px); margin-left:clamp(16px, 6vw, 96px); display:flex; flex-direction:column; justify-content:center; gap:14px; }
+    .world h2 { font-size:clamp(2.3rem, 5.2vw, 4.4rem); }
+    .tag { font-size:1.3rem; } .note { min-height:3em; max-width:26em; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+    .again { border:0; background:none; padding:10px 0; text-decoration:underline; text-underline-offset:4px; }
+    .links a { display:inline-block; padding:6px 0; margin-right:18px; font-size:.95rem; }
+    .done .note::before { content:"Solved! "; font-family:var(--display); font-weight:700; }
+    .moves { position:absolute; left:0; bottom:16px; display:flex; flex-wrap:wrap; gap:6px; }
+    .moves:not(:focus-within) { width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .moves button { border:0; border-radius:10px; padding:8px 12px; background:var(--night); color:var(--cream); font-size:.9rem; }
+    .w-spark, .w-bloom, .w-truck { --on:#12304a; --btn:#12304a; --btn-ink:#fff; } .w-bloom { --btn:#b81f72; }
+    #morning { min-height:100vh; min-height:100svh; }
+    #morning .stick { justify-content:center; gap:18px; background:radial-gradient(closest-side, rgba(21,16,47,.86), rgba(21,16,47,.7) 45%, transparent); }
+    #morning svg { width:clamp(90px, 13vw, 150px); height:auto; filter:drop-shadow(0 6px 24px rgba(29,22,64,.5)); }
+    .flat #view, .flat .again, .flat .note { display:none; } .flat .world { min-height:0; padding:48px 0; } .flat .panel { position:static; height:auto; }
+    .flat #turn, .flat #woke { display:none; } .flat .beat, .flat #morning { min-height:0; } .flat .stick { position:static; height:auto; padding:110px 0 24px; } .flat #asleep .stick, .flat #almost .stick { padding:8px 0; } .flat .world { --on:var(--cream); --btn:var(--amber); --btn-ink:var(--ink); }
+    @media (min-width: 761px) and (min-aspect-ratio: 21/20) { .w-truck .panel { justify-content:flex-start; padding-top:46vh; padding-top:46svh; } }
+    @media (max-width: 760px), (max-aspect-ratio: 21/20) {
+      .panel { width:auto; margin:0; padding:0 20px 18px; justify-content:flex-end; gap:8px; }
+      .tag { font-size:1.1rem; } .note { min-height:3em; font-size:1rem; } .btn { padding:12px 18px; }
+      .moves { left:20px; right:20px; bottom:auto; top:80px; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<header>
+  <a href="../" aria-label="3AM Developers home"><img src="../brand/icon.svg" width="46" height="46" alt=""></a>
+  <button id="sound" class="off" type="button" aria-label="Turn sound on" hidden><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5v5h3.5L10 17V3L5.500 7.500z" fill="currentColor"/><path class="stop" d="M14 7a4.500 4.500 0 0 1 0 6M17 4a9 9 0 0 1 0 12"/><path class="play" d="M14.500 7.500l5 5M19.500 7.500l-5 5"/></svg></button>
+    <button id="motion" type="button" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="stop" d="M3 2h4v14H3zM11 2h4v14h-4z"/><path class="play" d="M4 2l12 7-12 7z"/></svg></button>
+    <a class="skip" href="../#games">All games</a>
+</header>
+<main>
+  <section class="beat" id="street">
+    <div class="stick">
+      <h1>3AM <span>Developers</span></h1>
+      <p id="hello">It’s <span id="time">2:59 AM</span>. The city is winding down.</p>
+      <button class="btn" id="turn" type="button">Turn the clock to 3:00</button>
+      <p id="scroll" hidden>Scroll to fly in</p>
+    </div>
+  </section>
+  <section class="beat" id="asleep"><div class="stick"><p class="line">The whole city is asleep.</p></div></section>
+  <section class="beat" id="almost"><div class="stick"><p class="line">Well… <em>almost.</em></p></div></section>
+  <div id="games">
+    <section class="world w-arrow" id="arrow" aria-labelledby="arrow-name">
+      <div class="panel">
+        <h2 id="arrow-name">Arrow Well</h2>
+        <p class="tag">Think first, then tap.</p>
+        <p class="note" aria-live="polite">Tap an arrow to slide it into the well. Which one can go first?</p>
+        <div class="actions">
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.arrowwell.game">Get it on Google Play</a>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="https://hrishikeshthorat9850.github.io/arrowwell-privacy/" aria-label="Arrow Well: Privacy policy">Privacy policy</a></p>
+        <div class="moves" role="group" aria-label="Moves in Arrow Well"></div>
+      </div>
+    </section>
+    <section class="world w-rangoli" id="rangoli" aria-labelledby="rangoli-name">
+      <div class="panel">
+        <h2 id="rangoli-name">Rangoli Escape</h2>
+        <p class="tag">Clear the arrows. Reveal the colour.</p>
+        <p class="note" aria-live="polite">Tap an arrow that has a clear way out. Colour comes back underneath.</p>
+        <div class="actions">
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.rangoli.escape">Get it on Google Play</a>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="../rangoli-escape/" aria-label="Rangoli Escape: More">More</a> <a href="../privacy.html" aria-label="Rangoli Escape: Privacy policy">Privacy policy</a> <a href="../terms.html" aria-label="Rangoli Escape: Terms">Terms</a></p>
+        <div class="moves" role="group" aria-label="Moves in Rangoli Escape"></div>
+      </div>
+    </section>
+    <section class="world w-spark" id="spark" aria-labelledby="spark-name">
+      <div class="panel">
+        <h2 id="spark-name">SparkHome</h2>
+        <p class="tag">Wire it up. Light up the house.</p>
+        <p class="note" aria-live="polite">Tap a coloured plug, then the room with the same colour socket.</p>
+        <div class="actions">
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.sparkhome.game">Get it on Google Play</a>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="https://hrishikeshthorat9850.github.io/sparkhome-privacy/" aria-label="SparkHome: Privacy policy">Privacy policy</a> <a href="https://hrishikeshthorat9850.github.io/sparkhome-privacy/terms.html" aria-label="SparkHome: Terms">Terms</a></p>
+        <div class="moves" role="group" aria-label="Moves in SparkHome"></div>
+      </div>
+    </section>
+    <section class="world w-bloom" id="bloom" aria-labelledby="bloom-name">
+      <div class="panel">
+        <h2 id="bloom-name">Bloomlock</h2>
+        <p class="tag">Clear lines. Grow flowers.</p>
+        <p class="note" aria-live="polite">Tap a column to drop the block where it fills both rows.</p>
+        <div class="actions">
+          <a class="btn" href="https://hrishikeshthorat9850.github.io/bloomlock/play/">Play now in your browser</a>
+          <span class="soon">Coming soon to Google Play</span>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="https://hrishikeshthorat9850.github.io/bloomlock/privacy/" aria-label="Bloomlock: Privacy policy">Privacy policy</a> <a href="https://hrishikeshthorat9850.github.io/bloomlock/terms/" aria-label="Bloomlock: Terms">Terms</a></p>
+        <div class="moves" role="group" aria-label="Moves in Bloomlock"></div>
+      </div>
+    </section>
+    <section class="world w-mix" id="mix" aria-labelledby="mix-name">
+      <div class="panel">
+        <h2 id="mix-name">Color Mix Jam</h2>
+        <p class="tag">Pour. Mix. Fill every box.</p>
+        <p class="note" aria-live="polite">Pour two pots together to make orange, green and purple.</p>
+        <div class="actions">
+          <span class="soon">Coming soon to Google Play</span>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="../color-mix-jam/privacy/" aria-label="Color Mix Jam: Privacy policy">Privacy policy</a></p>
+        <div class="moves" role="group" aria-label="Moves in Color Mix Jam"></div>
+      </div>
+    </section>
+    <section class="world w-drop" id="drop" aria-labelledby="drop-name">
+      <div class="panel">
+        <h2 id="drop-name">Last Drop</h2>
+        <p class="tag">Stretch. Grip. Climb.</p>
+        <p class="note" aria-live="polite">Tap a ledge close enough for the vine to reach. Climb to the flower.</p>
+        <div class="actions">
+          <span class="soon">Coming soon to Google Play</span>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="../last-drop/privacy/" aria-label="Last Drop: Privacy policy">Privacy policy</a></p>
+        <div class="moves" role="group" aria-label="Moves in Last Drop"></div>
+      </div>
+    </section>
+    <section class="world w-truck" id="truck" aria-labelledby="truck-name">
+      <div class="panel">
+        <h2 id="truck-name">Logistics Jam</h2>
+        <p class="tag">Tap. Match. Load the trucks.</p>
+        <p class="note" aria-live="polite">Tap the top crates that match the truck. Others wait in the slots.</p>
+        <div class="actions">
+          <span class="soon">Coming soon to Google Play</span>
+          <button class="again" type="button">Start again</button>
+        </div>
+        <p class="links"><a href="../logistics-jam/privacy/" aria-label="Logistics Jam: Privacy policy">Privacy policy</a></p>
+        <div class="moves" role="group" aria-label="Moves in Logistics Jam"></div>
+      </div>
+    </section>
+  </div>
+  <section class="beat" id="morning">
+    <div class="stick">
+      <svg viewBox="155 50 232 412" role="img" aria-label="3AM Developers logo"><g transform="translate(256 256) scale(.88) translate(-268 -247)"><path d="M183.30 67.84A118 118 0 1 1 183.30 232.16A95 95 0 1 0 183.30 67.84ZM169.35 237.31A134 134 0 1 1 169.35 418.69A108 108 0 1 0 169.35 237.31Z" fill="#FFF3D6" stroke="#FFF3D6" stroke-width="10" stroke-linejoin="round"/><ellipse cx="232" cy="236" rx="46" ry="13" fill="#FFF3D6"/><rect x="208" y="290" width="76" height="76" rx="19" fill="#FFB52E"/></g></svg>
+      <p class="line">Good morning.</p>
+      <p id="woke">You woke <span id="lit">0</span> of 7 games. The more you solve, the more windows light up.</p>
+      <a class="btn" href="../#games">See all the games</a>
+      <p><a href="mailto:codefluee@gmail.com">codefluee@gmail.com</a></p>
+    </div>
+  </section>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
